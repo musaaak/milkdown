@@ -57,6 +57,16 @@ export interface ToolContext {
   /// when the editor is read-only in the `'direct'` mode. Then the
   /// document did not change.
   readonly dispatch: (tr: Transaction) => boolean
+  /// Check a change of a write tool before `dispatch`, in the same
+  /// synchronous step: the read-only check of the `'direct'` mode, then
+  /// `agentConfig.checkWrite`. Returns the error result when the change
+  /// must not happen. Throws for an error of the hook.
+  readonly checkWrite: (
+    tool: string,
+    input: unknown,
+    tr: Transaction,
+    range: WriteRange
+  ) => AgentToolResult | undefined
   /// What the agent last saw of each block. A write tool compares it with
   /// the current rev to find a stale block.
   readonly reads: ReadonlyMap<string, ReadRecord>
@@ -64,6 +74,16 @@ export interface ToolContext {
   /// remove tools of this package with `agentConfig.buildTools`. Before
   /// the list of tools is complete, it is `false` for each name.
   readonly hasTool: (name: string) => boolean
+}
+
+/// The top-level blocks that a write replaces. See `AgentWrite`.
+export interface WriteRange {
+  /// The index of the first block, in the document before and after.
+  readonly index: number
+  /// The number of blocks of the document before the write.
+  readonly removed: number
+  /// The number of blocks of the document after the write.
+  readonly added: number
 }
 
 /// What the agent last saw of one block.
